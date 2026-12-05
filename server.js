@@ -5,7 +5,10 @@ const { parsePhoneNumberFromString } = require('libphonenumber-js');
 const Database = require('better-sqlite3');
 
 const app = express();
+
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
 app.use(express.json({ limit: '8kb' }));
 app.use(rateLimit({ windowMs: 60 * 1000, limit: 45, standardHeaders: 'draft-7', legacyHeaders: false }));
 
