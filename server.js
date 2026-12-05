@@ -23,7 +23,7 @@ db.exec(`
 `);
 const insert = db.prepare('INSERT INTO reports(phone_e164,label,kind) VALUES(?,?,?)');
 
-app.get('/health', (_req,res) => res.json({ok:true, service:'AG Caller Community Intelligence', version:2}));
+app.get('/health', (_req,res) => res.json({ok:true, service:'AG Caller Community Intelligence + ParseAPI CNAM', version:3}));
 
 function normalize(raw) {
   const parsed = parsePhoneNumberFromString(String(raw || '').trim());
@@ -45,20 +45,25 @@ app.get('/lookup', async (req,res) => {
   if (!business && parseApiKey) {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 2200);
+      const timeout = setTimeout(() => controller.abort(), 6500);
       const providerUrl = `https://api.parseapi.com/caller/${encodeURIComponent(phone)}`;
-      const providerResponse = await fetch(providerUrl, {
-        headers: { 'X-API-Key': parseApiKey, 'Accept': 'application/json' },
-        signal: controller.signal
-      });
-      clearTimeout(timeout);
-      if (providerResponse.ok) {
-        const providerJson = await providerResponse.json();
-        const candidate = typeof providerJson.caller === 'string' ? providerJson.caller.trim() : '';
-        if (candidate && candidate.toLowerCase() !== 'unknown' && candidate.toLowerCase() !== 'null') {
-          providerName = candidate;
-          providerSource = 'ParseAPI CNAM';
+      try {
+        const providerResponse = await fetch(providerUrl, {
+          headers: { 'X-API-Key': parseApiKey, 'Accept': 'application/json' },
+          signal: controller.signal
+        });
+        if (providerResponse.ok) {
+          const providerJson = await providerResponse.json();
+          const candidate = typeof providerJson.caller === 'string' ? providerJson.caller.trim() : '';
+          if (candidate && candidate.toLowerCase() !== 'unknown' && candidate.toLowerCase() !== 'null') {
+            providerName = candidate;
+            providerSource = 'ParseAPI CNAM';
+          }
+        } else {
+          console.warn(`ParseAPI caller lookup returned HTTP ${providerResponse.status}`);
         }
+      } finally {
+        clearTimeout(timeout);
       }
     } catch (_err) {
       // Fail open: provider outage or timeout should not break call history/call screening.
