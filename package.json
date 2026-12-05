@@ -1,0 +1,20 @@
+{
+  "name": "agcaller-community-intelligence-api",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Community-powered caller name and spam reports API for AG Caller",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "libphonenumber-js": "^1.11.20",
+    "dotenv": "^16.4.7",
+    "better-sqlite3": "^11.7.0"
+  }
+}
